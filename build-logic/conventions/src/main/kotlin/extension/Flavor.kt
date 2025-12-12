@@ -15,21 +15,46 @@ enum class Flavor(val dimension: FlavorDimension, val applicationIdSuffix: Strin
     PROD(FlavorDimension.Environment)
 }
 
+/**
+ * ⚙️ Configures product flavors for a Kotlin Multiplatform Android module.
+ *
+ * This function ensures that:
+ * - All flavors defined in [Flavor] enum are created.
+ * - Each flavor is assigned the proper dimension (`Environment`).
+ * - A `BASE_URL` build config field is set per flavor, allowing environment-specific URLs.
+ * - Application-specific settings, like `applicationIdSuffix`, are applied if the module is an Android application.
+ *
+ * 💡 Useful for **multi-environment apps** (e.g., DEV, STAGING, PROD) to centralize flavor configuration.
+ *
+ * @param commonExtension The [CommonExtension] instance used to configure flavors in Android modules.
+ */
 fun configureFlavors(
     commonExtension: CommonExtension<*, *, *, *, *, *>,
 ) {
+    // ==========================
+    // 🌐 Apply flavor dimensions
+    // ==========================
     commonExtension.apply {
-        flavorDimensions += FlavorDimension.Environment.name
+        flavorDimensions += FlavorDimension.Environment.name // Add Environment dimension
+
+        // ==========================
+        // 🏷 Create product flavors
+        // ==========================
         productFlavors {
-            Flavor.values().forEach {
-                create(it.name) {
-                    dimension = it.dimension.name
+            Flavor.values().forEach { flavor ->
+                create(flavor.name) {
+                    dimension = flavor.dimension.name   // Assign flavor dimension
 
-                    buildConfigField("String", "BASE_URL", "\"${baseUrlMap[it]}\"")
-
+                    // ==========================
+                    // 🌐 Set flavor-specific BASE_URL
+                    // ==========================
+                    buildConfigField("String", "BASE_URL", "\"${baseUrlMap[flavor]}\"")
+                    // ==========================
+                    // 🤖 Set applicationIdSuffix for Android app modules
+                    // ==========================
                     if (this@apply is ApplicationExtension && this is ApplicationProductFlavor) {
-                        if (it.applicationIdSuffix != null) {
-                            applicationIdSuffix = it.applicationIdSuffix
+                        if (flavor.applicationIdSuffix != null) {
+                            applicationIdSuffix = flavor.applicationIdSuffix
                         }
                     }
                 }
